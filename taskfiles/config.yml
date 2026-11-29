@@ -30,8 +30,6 @@ vars:
   URL_EDITOR: "/"
 
   # Cloudflare Pages bindings
-  CLOUDFLARE_PAGES_PROJECT: "awsm-audio"
-  CLOUDFLARE_PAGES_BRANCH: "main"
 
   # Trunk root base URI path. The editor is served at the project root on
   # Cloudflare Pages, so both dev and production builds run at the root.
