@@ -179,6 +179,21 @@ stereo panner, spatial output), routing (channel splitter/merger), analysis,
 and the WASM **AudioWorklet**. Most params are envelope-automatable and
 modulation-wire targets.
 
+The **panner** and **spatial output** place a *point source*: their input is
+downmixed to mono before it is panned (WebAudio `channelCount` 1, `explicit`).
+Worklet outputs are always stereo, and WebAudio's default would pan a stereo
+input with its stereo law (hard left = both channels in the left ear, +6 dB
+over centre) instead of keeping equal power.
+
+**In a game.** One `Player` plays many concurrent voices (`play_voice_with`)
+on one `AudioContext`. `Player::with_context_and_output(ctx, &node)` puts the
+player on the host's context *and* its own mix (a bus the host mutes, a limiter
+shared with its other sounds) instead of the destination. For per-hit sounds,
+keep a few persistent worklet voices and strike them by setting their params
+(`set_voice_param_live`), last of all a `trigger` param the worklet watches:
+no graph is built per hit, and a k-rate param set earlier is already in place
+in the quantum that sees the trigger.
+
 ## Tips & tricks
 
 **Wiring.** Drag from an **output port** (right edge) to an **input port** (left
