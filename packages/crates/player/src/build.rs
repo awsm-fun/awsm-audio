@@ -481,6 +481,7 @@ fn build_node(
         }
         NodeKind::Panner(pn) => {
             let n = ctx.create_panner().map_err(|e| js_err("panner", e))?;
+            point_source(&n);
             n.set_panning_model(panning_model(pn.panning_model));
             n.set_distance_model(distance_model(pn.distance_model));
             n.set_ref_distance(pn.ref_distance);
@@ -547,6 +548,7 @@ fn build_node(
             let panner = ctx
                 .create_panner()
                 .map_err(|e| js_err("output panner", e))?;
+            point_source(&panner);
             panner.set_panning_model(web_sys::PanningModelType::Hrtf);
             apply_param(&panner.position_x(), &o.position_x, t0);
             apply_param(&panner.position_y(), &o.position_y, t0);
@@ -657,6 +659,17 @@ fn media_element_source(ac: &web_sys::AudioContext, src: &str) -> Result<Built> 
         params: vec![],
         sink_out: None,
     })
+}
+
+/// A panner places a **point source**: whatever feeds it is downmixed to one
+/// channel first (`channelCount` 1, `explicit`). Left at WebAudio's default
+/// (2, `clamped-max`), a stereo input — every worklet's output is stereo, and
+/// most sources' are — is panned with the *stereo* law instead: hard left then
+/// sums both channels into the left ear (+6 dB over centre) rather than
+/// keeping equal power, and HRTF convolves each ear's channel separately.
+fn point_source(panner: &web_sys::PannerNode) {
+    panner.set_channel_count(1);
+    panner.set_channel_count_mode(web_sys::ChannelCountMode::Explicit);
 }
 
 /// Instantiate a WASM worklet node: create the generic shim processor with the

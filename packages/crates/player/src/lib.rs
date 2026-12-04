@@ -407,6 +407,24 @@ impl Player {
     /// separate sub-mix), but it does **not** close the context on drop — the host
     /// owns its lifetime.
     pub fn with_context(ctx: AudioContext) -> Result<Self> {
+        let destination: AudioNode = ctx.destination().into();
+        Self::with_context_and_output(ctx, &destination)
+    }
+
+    /// As [`with_context`](Self::with_context), but the player's
+    /// `master → analyser` chain feeds **`output`** (any node on that context)
+    /// instead of the context's destination. Use it to put a player's whole
+    /// output under the host's own mix: a bus the host mutes, a limiter shared
+    /// with its other sounds, a send to a reverb.
+    ///
+    /// ```no_run
+    /// # use awsm_audio_player::Player;
+    /// # fn demo(ctx: web_sys::AudioContext, bus: web_sys::GainNode) -> anyhow::Result<()> {
+    /// // `bus → limiter → destination`, built by the host; mute = bus.gain 0.
+    /// let player = Player::with_context_and_output(ctx, &bus)?;
+    /// # Ok(()) }
+    /// ```
+    pub fn with_context_and_output(ctx: AudioContext, output: &AudioNode) -> Result<Self> {
         let master = ctx
             .create_gain()
             .map_err(|e| anyhow::anyhow!("master gain: {e:?}"))?;
@@ -418,8 +436,8 @@ impl Player {
             .connect_with_audio_node(&analyser)
             .map_err(|e| anyhow::anyhow!("master→analyser: {e:?}"))?;
         analyser
-            .connect_with_audio_node(&ctx.destination())
-            .map_err(|e| anyhow::anyhow!("analyser→destination: {e:?}"))?;
+            .connect_with_audio_node(output)
+            .map_err(|e| anyhow::anyhow!("analyser→output: {e:?}"))?;
         Ok(Self {
             ctx,
             master,
