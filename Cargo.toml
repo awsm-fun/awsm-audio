@@ -17,7 +17,7 @@ resolver = "2"
 [workspace.package]
 description = "awsm audio"
 edition = "2021"
-version = "2.7.0"
+version = "2.7.1"
 license = "MIT OR Apache-2.0"
 authors = ["David Komer"]
 rust-version = "1.80.0"
@@ -51,6 +51,12 @@ install-path = "CARGO_HOME"
 # Whether to install an updater program
 install-updater = false
 
+# GitHub retired the `macos-14` image dist 0.32 picks for Apple Silicon (the job was
+# cancelled with "configuration 'macos-14-arm64-us-default' is not supported", so
+# v2.7.0 got no release). Pin a current one.
+[workspace.metadata.dist.github-custom-runners]
+aarch64-apple-darwin = "macos-15"
+
 ### Profiles
 
 [profile.release]
@@ -81,10 +87,10 @@ lto = "thin"
 
 # Internal awsm-audio-* crates. Version kept in lockstep with
 # `workspace.package.version` so published crates carry concrete version reqs.
-awsm-audio-schema = { path = "packages/crates/schema", version = "2.7.0" }
-awsm-audio-player = { path = "packages/crates/player", version = "2.7.0" }
-awsm-audio-worklet = { path = "packages/crates/worklet", version = "2.7.0" }
-awsm-audio-editor-protocol = { path = "packages/crates/editor-protocol", version = "2.7.0" }
+awsm-audio-schema = { path = "packages/crates/schema", version = "2.7.1" }
+awsm-audio-player = { path = "packages/crates/player", version = "2.7.1" }
+awsm-audio-worklet = { path = "packages/crates/worklet", version = "2.7.1" }
+awsm-audio-editor-protocol = { path = "packages/crates/editor-protocol", version = "2.7.1" }
 
 # Error handling
 anyhow = "1.0.102"
